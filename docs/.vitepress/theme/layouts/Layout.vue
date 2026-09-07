@@ -1,22 +1,33 @@
 <script setup lang="ts">
+import { onMounted } from 'vue'
 import Breadcrumb from '../components/Breadcrumb/index.vue'
 import Layout from './LayoutInner.vue'
 import { useI18nSync, useHighlighter, useLLMMarkdownLink } from '../composables'
 import { useData } from 'vitepress'
+import { getQueryTheme } from '../utils/query-theme'
 
 // 使用抽离的 hooks
 useI18nSync()
 useHighlighter()
 
 const { llmMarkdownLink } = useLLMMarkdownLink()
-const { frontmatter } = useData()
+const { frontmatter, isDark } = useData()
+
+// 仅在首屏应用 ?theme=dark|light 作为初始主题，之后交还给用户手动切换
+onMounted(() => {
+  const queryTheme = getQueryTheme(window.location.search)
+
+  if (queryTheme !== undefined && isDark.value !== queryTheme) {
+    isDark.value = queryTheme
+  }
+})
 </script>
 
 <template>
   <Layout>
     <template #doc-top>
       <div class="-mt-4">
-      <Breadcrumb v-if="frontmatter.breadcrumb !== false" />
+        <Breadcrumb v-if="frontmatter.breadcrumb !== false" />
       </div>
     </template>
   </Layout>
