@@ -8,7 +8,7 @@ import { localesConfig } from './config/locales'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import { rewriteMarkdownPath } from './utils'
 import llmstxt from 'vitepress-plugin-llms'
-import { SITE_URL, createPageHead } from './locales/shared'
+import { SITE_URL, createPageHead, hreflangOf } from './locales/shared'
 
 export default defineConfig(
   withMermaid({
@@ -38,13 +38,19 @@ export default defineConfig(
           'platform-capabilities/',
           'tutorials/simple-chatbot',
         ]
-        return items.filter((item) => {
-          if (item.url.includes('migration')) return false
-          return !OLD_DIR_PREFIXES.some((p) => {
-            // 匹配 /{lang}/ai/docs/{oldDir}...
-            return /\/ai\/docs\//.test(item.url) && item.url.split('/ai/docs/')[1]?.startsWith(p)
+        return items
+          .filter((item) => {
+            if (item.url.includes('migration')) return false
+            return !OLD_DIR_PREFIXES.some((p) => {
+              // 匹配 /{lang}/ai/docs/{oldDir}...
+              return /\/ai\/docs\//.test(item.url) && item.url.split('/ai/docs/')[1]?.startsWith(p)
+            })
           })
-        })
+          .map((item) => ({
+            ...item,
+            // VitePress 默认用 locale 的 lang 作 hreflang，改成与页面 <link hreflang> 一致
+            links: item.links?.map((link) => ({ ...link, lang: hreflangOf(link.url) ?? link.lang })),
+          }))
       },
     },
 

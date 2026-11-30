@@ -6,6 +6,7 @@ export const OG_IMAGE =
 export const LOGO_URL = 'https://assets.wbrks.com/assets/logo/logo1.png'
 export const PUBLISHER_NAME = 'Longbridge'
 
+/** 页面 hreflang 与 sitemap 共用，故意不用 locale 配置里的 lang（en-US / zh-CN / zh-HK 带地区含义） */
 const HREFLANG = {
   en: 'en',
   'zh-CN': 'zh-Hans',
@@ -13,6 +14,12 @@ const HREFLANG = {
 } as const
 
 type DocsLocale = keyof typeof HREFLANG
+
+/** 按 URL 语言前缀（如 zh-CN/ai/docs/...）取 hreflang；非文档语言目录返回 undefined */
+export function hreflangOf(url: string): string | undefined {
+  const locale = url.replace(/^\//, '').split('/')[0]
+  return locale in HREFLANG ? HREFLANG[locale as DocsLocale] : undefined
+}
 
 export function createLocaleHead(opts: {
   locale: DocsLocale
