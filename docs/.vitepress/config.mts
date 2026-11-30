@@ -8,6 +8,7 @@ import { localesConfig } from './config/locales'
 import { withMermaid } from 'vitepress-plugin-mermaid'
 import { rewriteMarkdownPath } from './utils'
 import llmstxt from 'vitepress-plugin-llms'
+import { SITE_URL, createPageHead } from './locales/shared'
 
 export default defineConfig(
   withMermaid({
@@ -22,7 +23,7 @@ export default defineConfig(
     rewrites: rewriteMarkdownPath,
     markdown: markdownConfig,
     sitemap: {
-      hostname: 'https://open.longportapp.com',
+      hostname: SITE_URL,
       transformItems(items) {
         // 过滤重定向占位页；旧目录整体不进 sitemap
         const OLD_DIR_PREFIXES = [
@@ -88,6 +89,7 @@ export default defineConfig(
     },
 
     locales: localesConfig,
+    transformHead: createPageHead,
 
     vite: {
       server: {
@@ -117,7 +119,7 @@ export default defineConfig(
       },
       plugins: [
         ...llmstxt({
-          domain: 'https://longbridge.com',
+          domain: SITE_URL,
           workDir: 'en/ai/docs',
           // 排除旧目录结构下的重定向占位页
           ignoreFiles: [
